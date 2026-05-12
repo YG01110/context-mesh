@@ -1,0 +1,696 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400..700&display=swap");
+@import "tailwindcss";
+
+/*
+ * One light system. The canvas is white and every route shares the same ink,
+ * surface, and border tokens.
+ *
+ * The token names below are the ones the rest of the app already consumes
+ * (`bg-surface`, `text-neutral-500`, `border-border`, the `btn-cta-*` classes),
+ * so re-pointing them here re-skins every route at once.
+ */
+:root {
+  /*
+   * The ink channel. Every translucent foreground in the app — `text-ink/45`,
+   * `border-ink/[0.08]`, `bg-ink/[0.06]` — is this colour at an opacity.
+   */
+  --ink: #111111;
+  --background: #ffffff;
+  --background-soft: #fafafa;
+  --background-cool: #f8f9fa;
+  --background-warm: #fafafa;
+  --foreground: #111111;
+  --muted-foreground: #6b6f76;
+  --border: rgba(17, 17, 17, 0.09);
+  --input: rgba(17, 17, 17, 0.03);
+  --primary: #111111;
+  --primary-foreground: #ffffff;
+  --secondary: #111111;
+  --secondary-foreground: #ffffff;
+  --surface: #ffffff;
+  --surface-soft: #fafafa;
+  --surface-raised: #ffffff;
+  --panel: #f5f5f5;
+  --code-bg: #f5f5f5;
+  --code-fg: #111111;
+  --rail: #f6f6f6;
+  --rail-deep: #eeeeef;
+  --plate: #ffffff;
+  --grid-line: rgba(17, 17, 17, 0.05);
+  --accent: #525252;
+  --stage-glow: rgba(17, 17, 17, 0.08);
+
+  /*
+   * Status hues for the product mockups — kept, stale, rejected, and the
+   * budget bar's segments. Named rather than reached for as `emerald-400`,
+   * because paper needs a darker value at the same meaning.
+   */
+  --status-ok: #0f6b3f;
+  --status-warn: #7a4a08;
+  --status-bad: #a11026;
+  --status-info: #0b5b85;
+  --status-alt: #4c3a9e;
+
+  /* Mockup depth: the bezel's cast shadow and the floating panel's. */
+  --bezel-shadow: 0 30px 90px -40px rgba(17, 17, 17, 0.2);
+  --panel-shadow: 0 18px 50px -24px rgba(17, 17, 17, 0.18);
+
+  --cta-primary-bg: #111111;
+  --cta-primary-fg: #ffffff;
+  --cta-primary-hover: #2b2b2b;
+  --cta-secondary-bg: rgba(17, 17, 17, 0.02);
+  --cta-secondary-fg: #111111;
+  --cta-secondary-border: rgba(17, 17, 17, 0.12);
+  --cta-outline-hover: rgba(17, 17, 17, 0.05);
+  --focus-ring: rgba(17, 17, 17, 0.42);
+
+  /*
+   * Inter is the temporary web-safe stand-in for licensed ABC Diatype: both
+   * are clean neo-grotesks, but Inter ships consistently to every visitor.
+   * Keep Diatype first so the licensed 400 face can replace it without
+   * changing any component styles once it is added.
+   */
+  --font-body:
+    "ABC Diatype", "ABCDiatype", Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display-stack: var(--font-body);
+  /*
+   * Martina Plantijn is used for the landing-page signature only. The licensed
+   * webfont can be supplied as a local font asset; Georgia preserves the
+   * intended old-style serif character until then.
+   */
+  --font-martina-plantijn: "Martina Plantijn", Georgia, "Times New Roman", serif;
+  /* Cormorant Garamond gives the hero the refined editorial character of
+   * the reference while preserving a dependable Georgia fallback. */
+  --font-gascogne: "Cormorant Garamond", "Gascogne", Georgia, "Times New Roman", serif;
+  /* Reserved for literals — paths, flags, commands, scores. */
+  --font-mono-stack:
+    "ABC Diatype Mono", "ABC Diatype", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /*
+   * Neutral ramp used by page-level utilities.
+   */
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f4f4f5;
+  --color-neutral-200: #e4e4e7;
+  --color-neutral-300: #d4d4d8;
+  --color-neutral-400: #a1a1aa;
+  --color-neutral-500: #71717a;
+  --color-neutral-600: #52525b;
+  --color-neutral-700: #3f3f46;
+  --color-neutral-800: #27272a;
+  --color-neutral-900: #18181b;
+  --color-neutral-950: #09090b;
+}
+
+/*
+ * Compatibility with a previously persisted light theme preference.
+ */
+:root[data-theme="light"] {
+  --ink: #111111;
+  --background: #ffffff;
+  --background-soft: #fafafa;
+  --background-cool: #f8f9fa;
+  --background-warm: #fafafa;
+  --foreground: #111111;
+  --muted-foreground: #6b6f76;
+  --border: rgba(17, 17, 17, 0.09);
+  --input: rgba(17, 17, 17, 0.03);
+  --primary: #111111;
+  --primary-foreground: #ffffff;
+  --secondary: #111111;
+  --secondary-foreground: #ffffff;
+  --surface: #ffffff;
+  --surface-soft: #fafafa;
+  --surface-raised: #ffffff;
+  --panel: #f5f5f5;
+  --rail: #f6f6f6;
+  --grid-line: rgba(17, 17, 17, 0.05);
+  /* Code is a soft paper panel too, matching the rest of the product. */
+  --code-bg: #f5f5f5;
+  --code-fg: #111111;
+  --rail-deep: #eeeeef;
+  --plate: #ffffff;
+  --accent: #525252;
+  --stage-glow: rgba(17, 17, 17, 0.08);
+
+  /*
+   * The status hues, darkened for paper. Call sites use them at 70–80% alpha,
+   * so the base has to start well below mid-tone or the label goes pale.
+   */
+  --status-ok: #0f6b3f;
+  --status-warn: #7a4a08;
+  --status-bad: #a11026;
+  --status-info: #0b5b85;
+  --status-alt: #4c3a9e;
+
+  --bezel-shadow: 0 30px 90px -40px rgba(17, 17, 17, 0.2);
+  --panel-shadow: 0 18px 50px -24px rgba(17, 17, 17, 0.18);
+
+  --cta-primary-bg: #111111;
+  --cta-primary-fg: #ffffff;
+  --cta-primary-hover: #2b2b2b;
+  --cta-secondary-bg: rgba(17, 17, 17, 0.02);
+  --cta-secondary-fg: #111111;
+  --cta-secondary-border: rgba(17, 17, 17, 0.12);
+  --cta-outline-hover: rgba(17, 17, 17, 0.05);
+  --focus-ring: rgba(17, 17, 17, 0.42);
+
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f4f4f5;
+  --color-neutral-200: #e4e4e7;
+  --color-neutral-300: #d4d4d8;
+  --color-neutral-400: #a1a1aa;
+  --color-neutral-500: #71717a;
+  --color-neutral-600: #52525b;
+  --color-neutral-700: #3f3f46;
+  --color-neutral-800: #27272a;
+  --color-neutral-900: #18181b;
+  --color-neutral-950: #09090b;
+}
+
+/*
+ * The product shell is its own screen inside the page — one shade under the
+ * canvas so it reads as an app window rather than another card.
+ */
+.product-shell {
+  --surface: #ffffff;
+  --surface-soft: #fafafa;
+  --surface-raised: #ffffff;
+  --panel: #f5f5f5;
+  --rail: #f6f6f6;
+  --rail-deep: #eeeeef;
+  --foreground: #111111;
+  --muted-foreground: #6b6f76;
+  --border: rgba(17, 17, 17, 0.09);
+  --input: rgba(17, 17, 17, 0.03);
+}
+
+/* Keep the logged-in workspace compact on desktop displays. */
+@media (min-width: 1024px) {
+  .app-shell-zoom {
+    width: 106.383%;
+    height: 106.383%;
+    transform: scale(0.94);
+    transform-origin: top left;
+  }
+}
+
+/* Render the full desktop playground, then scale it into every landing plate. */
+.landing-demo-shell {
+  top: 3.5%;
+  left: 3.5%;
+  width: 232.5%;
+  height: 232.5%;
+  transform: scale(0.4);
+  transform-origin: top left;
+}
+
+@media (min-width: 640px) {
+  .landing-demo-shell {
+    width: 169.0909%;
+    height: 169.0909%;
+    transform: scale(0.55);
+    transform-origin: top left;
+  }
+}
+
+@media (min-width: 1024px) {
+  .landing-demo-shell {
+    width: 116.25%;
+    height: 116.25%;
+    transform: scale(0.8);
+  }
+}
+
+/* On smaller screens, the workspace is an editorial crop rather than a tiny
+ * unreadable desktop screenshot. It deliberately runs past the right edge;
+ * the surrounding plate clips it just like a photographed product window. */
+.landing-home-demo-canvas {
+  width: 250%;
+  height: 181.8182%;
+  transform: scale(0.55);
+  transform-origin: top left;
+}
+
+/* The blue surrounding the cropped mobile preview is part of the composition,
+ * not an accidental exposed background. The gradient keeps its depth when the
+ * zoomed desktop canvas intentionally runs out of frame to the right. */
+.landing-home-demo-backdrop {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.5) 0, transparent 34%),
+    linear-gradient(135deg, #d7e5fc 0%, #b8cbed 46%, #899bc0 100%);
+}
+
+/* Wider screens have enough room for the complete workspace overview. */
+@media (min-width: 1024px) {
+  .landing-home-demo-canvas {
+    width: 175.4386%;
+    height: 175.4386%;
+    transform: scale(0.57);
+  }
+}
+
+/* Keep feature mockups landscape on phones without cropping their panels. */
+.landing-feature-plate-canvas {
+  width: 153.8462%;
+  height: 153.8462%;
+  transform: scale(0.65);
+  transform-origin: center;
+}
+
+/* Soft blue-lilac atmosphere behind product previews. It keeps the page light
+ * while giving the framed workspace the same depth as an editorial image. */
+.ambient-backdrop {
+  background-color: #c5d2f2;
+}
+
+.ambient-backdrop--blue {
+  background-image:
+    radial-gradient(circle at 16% 12%, rgba(245, 249, 255, 0.72) 0, rgba(245, 249, 255, 0) 36%),
+    radial-gradient(circle at 85% 80%, rgba(107, 145, 211, 0.24) 0, rgba(107, 145, 211, 0) 52%),
+    linear-gradient(180deg, #b5ccf1 0%, #c3d4ef 48%, #aebfdd 100%);
+}
+
+.ambient-backdrop--green {
+  background-color: #c8dfcc;
+  background-image:
+    radial-gradient(circle at 16% 12%, rgba(248, 255, 249, 0.72) 0, rgba(248, 255, 249, 0) 36%),
+    radial-gradient(circle at 85% 80%, rgba(84, 147, 106, 0.24) 0, rgba(84, 147, 106, 0) 52%),
+    linear-gradient(180deg, #c1dfc7 0%, #cee4cf 48%, #afcdb5 100%);
+}
+
+.ambient-backdrop--chocolate {
+  background-color: #d8c2ab;
+  background-image:
+    radial-gradient(circle at 16% 12%, rgba(255, 249, 241, 0.66) 0, rgba(255, 249, 241, 0) 36%),
+    radial-gradient(circle at 85% 80%, rgba(117, 75, 48, 0.22) 0, rgba(117, 75, 48, 0) 52%),
+    linear-gradient(180deg, #d9bea1 0%, #d9c5ad 48%, #b9977c 100%);
+}
+
+.ambient-backdrop--lilac {
+  background-color: #cfcae7;
+  background-image:
+    radial-gradient(circle at 16% 12%, rgba(253, 251, 255, 0.7) 0, rgba(253, 251, 255, 0) 36%),
+    radial-gradient(circle at 85% 80%, rgba(112, 95, 171, 0.22) 0, rgba(112, 95, 171, 0) 52%),
+    linear-gradient(180deg, #cbc6ed 0%, #d5cfeb 48%, #b7afd4 100%);
+}
+
+/* One continuous, right-moving integration strip. Duplicated content makes
+ * the loop seamless while hover and keyboard focus pause it for reading. */
+.compatible-stacks-marquee {
+  position: relative;
+  overflow: hidden;
+}
+
+.compatible-stacks-marquee::before,
+.compatible-stacks-marquee::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  width: clamp(3.5rem, 8vw, 8rem);
+  content: "";
+  pointer-events: none;
+}
+
+.compatible-stacks-marquee::before {
+  left: 0;
+  background: linear-gradient(to right, var(--background) 42%, transparent);
+}
+
+.compatible-stacks-marquee::after {
+  right: 0;
+  background: linear-gradient(to left, var(--background) 42%, transparent);
+}
+
+.compatible-stacks-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 0;
+  animation: compatible-stacks-move 96s linear infinite;
+  will-change: transform;
+}
+
+.compatible-stacks-list {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 1rem 1.5rem 1rem 0;
+  list-style: none;
+}
+
+.landing-final-cta {
+  background: #f7f5f2;
+}
+
+.compatible-stacks-track:hover,
+.compatible-stacks-track:focus-within {
+  animation-play-state: paused;
+}
+
+@keyframes compatible-stacks-move {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compatible-stacks-track {
+    animation: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .landing-feature-plate-canvas {
+    width: 100%;
+    height: 100%;
+    transform: none;
+  }
+}
+
+/* The light product shell stays neutral and slightly separated from the page. */
+:root[data-theme="light"] .product-shell {
+  --surface: #ffffff;
+  --surface-soft: #fafafa;
+  --surface-raised: #ffffff;
+  --panel: #f5f5f5;
+  --rail: #f6f6f6;
+  --rail-deep: #eeeeef;
+  --foreground: #111111;
+  --muted-foreground: #6b6f76;
+  --border: rgba(17, 17, 17, 0.09);
+  --input: rgba(17, 17, 17, 0.03);
+}
+
+/* A deliberately neutral product crop for auth — white, cool, and theme-proof. */
+.auth-light-preview,
+.product-shell.auth-light-preview {
+  --ink: #111111;
+  --background: #f4f5f6;
+  --background-soft: #f7f7f8;
+  --foreground: #111111;
+  --muted-foreground: #686b70;
+  --border: rgba(17, 17, 17, 0.1);
+  --input: rgba(17, 17, 17, 0.03);
+  --primary: #111111;
+  --primary-foreground: #ffffff;
+  --secondary: #111111;
+  --secondary-foreground: #ffffff;
+  --surface: #ffffff;
+  --surface-soft: #fafafa;
+  --surface-raised: #ffffff;
+  --panel: #f5f5f5;
+  --rail: #f3f4f5;
+  --rail-deep: #eeeeef;
+  --plate: #ffffff;
+  --grid-line: rgba(17, 17, 17, 0.05);
+  --cta-primary-bg: #111111;
+  --cta-primary-fg: #ffffff;
+  --cta-primary-hover: #2b2b2b;
+  --cta-secondary-bg: transparent;
+  --cta-secondary-fg: #111111;
+  --cta-secondary-border: rgba(17, 17, 17, 0.12);
+  --cta-outline-hover: rgba(17, 17, 17, 0.05);
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f4f4f5;
+  --color-neutral-200: #e4e4e7;
+  --color-neutral-300: #d4d4d8;
+  --color-neutral-400: #a1a1aa;
+  --color-neutral-500: #71717a;
+  --color-neutral-600: #52525b;
+  --color-neutral-700: #3f3f46;
+  --color-neutral-800: #27272a;
+  --color-neutral-900: #18181b;
+  --color-neutral-950: #09090b;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-grid-line: var(--grid-line);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-soft);
+  --color-surface-raised: var(--surface-raised);
+  --color-panel: var(--panel);
+  --color-rail: var(--rail);
+  --color-rail-deep: var(--rail-deep);
+  --color-plate: var(--plate);
+  --color-code-bg: var(--code-bg);
+  --color-code-fg: var(--code-fg);
+  --color-accent: var(--accent);
+  --color-status-ok: var(--status-ok);
+  --color-status-warn: var(--status-warn);
+  --color-status-bad: var(--status-bad);
+  --color-status-info: var(--status-info);
+  --color-status-alt: var(--status-alt);
+  /* Every sans utility resolves to the Diatype-compatible text stack. */
+  --font-sans: var(--font-body);
+  --font-display: var(--font-body);
+  --font-heading: var(--font-body);
+  --font-mono: var(--font-mono-stack);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+    /* Native form controls, scrollbars, and autofill follow the canvas. */
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    max-width: 100%;
+    overflow-x: hidden;
+    /* A touch firmer than regular so small UI copy does not look washed out. */
+    font-weight: 450;
+  }
+
+  /* The theme swap is instant — no cross-fade on the canvas. */
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /*
+   * Headings run just above medium, not bold, and tighten as they grow — the reference
+   * type: 40px/1.1/-0.02em at the top of a section.
+   */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display-stack);
+    font-weight: 550;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Mobile browsers reserve space for their navigation affordances. The app shell
+ * is fixed, so account for those areas here instead of letting controls sit
+ * underneath the home indicator or a display cutout. */
+@media (max-width: 767px) {
+  .workspace-shell {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .workspace-shell [data-scrollable-page] {
+    overscroll-behavior-y: contain;
+  }
+}
+
+/*
+ * Mono runs wider with a taller x-height than ABC Diatype, so at an equal font-size
+ * it reads a notch larger. `mono` corrects for that optically rather than
+ * asking every call site to remember a smaller size.
+ */
+@utility mono {
+  font-family: var(--font-mono-stack);
+  font-size: 0.92em;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility font-martina {
+  font-family: var(--font-martina-plantijn);
+}
+
+@utility font-gascogne {
+  font-family: var(--font-gascogne);
+}
+
+/*
+ * Components live in `components` so Tailwind utilities (a later layer) can
+ * override them from a className — an unlayered rule here would beat, say,
+ * `border-border` on a CtaButton and quietly win.
+ */
+@layer components {
+  /* Display scale — one place for every large heading on the site. */
+  .display-xl {
+    font-size: clamp(2rem, 4.8vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+
+  .display-lg {
+    font-size: clamp(1.875rem, 3.8vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+
+  .display-md {
+    font-size: clamp(1.25rem, 2vw, 1.375rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    font-weight: 500;
+  }
+
+  /*
+   * Buttons are pills, 13px, medium — filled white for the one real action,
+   * a translucent hairline for everything beside it.
+   */
+  .btn-cta-primary,
+  .btn-cta-secondary,
+  .btn-cta-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    padding: 0.5rem 1.125rem;
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .btn-cta-primary {
+    background: var(--cta-primary-bg);
+    color: var(--cta-primary-fg);
+  }
+
+  .btn-cta-primary:hover {
+    background: var(--cta-primary-hover);
+  }
+
+  .btn-cta-secondary {
+    border-color: var(--cta-secondary-border);
+    background: var(--cta-secondary-bg);
+    color: var(--cta-secondary-fg);
+  }
+
+  .btn-cta-secondary:hover {
+    background: var(--cta-outline-hover);
+  }
+
+  .btn-cta-outline {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--foreground);
+  }
+
+  .btn-cta-outline:hover {
+    background: var(--cta-outline-hover);
+  }
+
+  .btn-cta-primary:focus-visible,
+  .btn-cta-secondary:focus-visible,
+  .btn-cta-outline:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .btn-cta-primary:disabled,
+  .btn-cta-secondary:disabled,
+  .btn-cta-outline:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .btn-cta-compact {
+    min-height: 2rem;
+    padding: 0.375rem 0.9375rem;
+    font-size: 0.8125rem;
+  }
+
+  .cta-button-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+@keyframes landing-how-bar {
+  from {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  to {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+@keyframes menu-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes menu-panel-in {
+  from { opacity: 0; transform: translateX(-1.25rem); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.marketing-menu-backdrop,
+.workspace-menu-backdrop {
+  animation: menu-backdrop-in 180ms ease-out both;
+}
+
+.marketing-menu-panel,
+.workspace-menu-panel {
+  animation: menu-panel-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketing-menu-backdrop,
+  .workspace-menu-backdrop,
+  .marketing-menu-panel,
+  .workspace-menu-panel {
+    animation: none;
+  }
+}

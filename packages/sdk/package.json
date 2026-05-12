@@ -1,0 +1,46 @@
+{
+  "name": "context-mesh-sdk",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "ContextMesh Context Engine SDK — getContext across memory, docs, and connectors",
+  "license": "MIT",
+  "author": "ContextMesh",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YG01110/context-mesh.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://ContextMesh.cloud",
+  "keywords": [
+    "context-engine",
+    "ContextMesh",
+    "rag",
+    "ai-agents",
+    "llm",
+    "memory"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "check-types": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "*",
+    "typescript": "5.9.2"
+  }
+}

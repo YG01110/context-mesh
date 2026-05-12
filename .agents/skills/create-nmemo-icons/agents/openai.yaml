@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create ContextMesh Icons"
+  short_description: "Design minimal ContextMesh SVG icon variants"
+  default_prompt: "Use $create-ContextMesh-icons to create a minimal icon in ContextMesh’s visual language."

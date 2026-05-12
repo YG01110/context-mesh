@@ -1,0 +1,43 @@
+{
+  "name": "ContextMesh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source context orchestration for AI applications and agents.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YG01110/context-mesh.git"
+  },
+  "homepage": "https://github.com/YG01110/context-mesh#readme",
+  "bugs": {
+    "url": "https://github.com/YG01110/context-mesh/issues"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "build:api": "turbo run build --filter=api...",
+    "start:api": "npm run start -w api",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "test": "npm run test -w frontend && npm run test -w @contextengine/core",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "check-types": "turbo run check-types"
+  },
+  "devDependencies": {
+    "prettier": "^3.7.4",
+    "turbo": "^2.8.21",
+    "typescript": "5.9.2"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "packageManager": "npm@10.8.2",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "dependencies": {
+    "@qdrant/js-client-rest": "^1.18.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2"
+  }
+}
